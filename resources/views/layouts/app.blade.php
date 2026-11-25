@@ -6,6 +6,19 @@
     <meta name="description" content="Belanja kebutuhan sehari-hari dengan pilihan produk, stok yang jelas, dan pengiriman yang mudah.">
     <title>@yield('title', 'Katalog') - Ruang Belanja</title>
     <link rel="stylesheet" href="{{ asset('css/store.css') }}">
+    <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ruangbelanja</title>
+
+    <!-- TEMPELKAN KODE LINK CSS & <style> TEPAT DI SINI (DI ATAS </head>) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* ...kode style dari langkah sebelumnya... */
+    </style>
+</head>
 </head>
 <body>
     <div class="top-note">Pilihan sederhana. Belanja lebih nyaman.</div>
