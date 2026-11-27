@@ -27,6 +27,7 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('admin')->middleware('role:admin')->group(function () {
             Route::get('/orders', [AdminOrderController::class, 'index']);
+            Route::get('/orders/stats', [AdminOrderController::class, 'stats']);
             Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
             Route::patch('/orders/{order}/confirm', [AdminOrderController::class, 'confirm']);
             Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);

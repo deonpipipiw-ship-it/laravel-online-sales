@@ -18,6 +18,30 @@ class OrderController extends Controller
         return OrderResource::collection($orders);
     }
 
+    public function stats(): JsonResponse
+    {
+        $totalOrders = Order::count();
+        $totalRevenue = (float) Order::whereIn('status', ['confirmed', 'processed', 'shipped', 'completed'])
+            ->sum('grand_total');
+
+        $byStatus = [
+            'pending' => Order::where('status', 'pending')->count(),
+            'confirmed' => Order::where('status', 'confirmed')->count(),
+            'processed' => Order::where('status', 'processed')->count(),
+            'shipped' => Order::where('status', 'shipped')->count(),
+            'completed' => Order::where('status', 'completed')->count(),
+            'cancelled' => Order::where('status', 'cancelled')->count(),
+        ];
+
+        return response()->json([
+            'data' => [
+                'total_orders' => $totalOrders,
+                'total_revenue' => $totalRevenue,
+                'by_status' => $byStatus,
+            ],
+        ]);
+    }
+
     public function show(Order $order): OrderResource
     {
         return new OrderResource($order);
