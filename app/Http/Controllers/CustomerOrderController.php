@@ -1,25 +1,57 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api\V1;
 
-use App\Models\Order;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\LoginRequest;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Hash;
 
-class CustomerOrderController extends Controller
+class AuthController extends Controller
 {
-    public function index(Request $request): View
+    public function login(LoginRequest $request): JsonResponse
     {
-        $orders = $request->user()->orders()->latest('ordered_at')->paginate(10);
+        $user = User::where('email', $request->string('email'))->first();
 
-        return view('orders.index', compact('orders'));
+        if (! $user || ! Hash::check($request->string('password'), $user->password)) {
+            return response()->json([
+                'message' => 'Email atau password tidak valid.',
+            ], 422);
+        }
+
+        $abilities = $user->role === 'admin' ? ['admin'] : ['customer'];
+
+        $token = $user->createToken(
+            $request->string('device_name')->toString(),
+            $abilities
+        )->plainTextToken;
+
+        return response()->json([
+            'message' => 'Login API berhasil.',
+            'token_type' => 'Bearer',
+            'access_token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
+        ]);
     }
 
-    public function show(Request $request, Order $order): View
+    public function me(Request $request): JsonResponse
     {
-        abort_unless($order->user_id === $request->user()->id, 403);
-        $order->load('items');
+        return response()->json(['data' => $request->user()]);
+    }
 
-        return view('orders.show', compact('order'));
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()?->delete();
+
+        return response()->json([
+            'message' => 'Token aktif telah dicabut.',
+        ]);
     }
 }

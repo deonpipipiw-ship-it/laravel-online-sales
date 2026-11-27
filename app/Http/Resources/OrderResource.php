@@ -11,27 +11,28 @@ class OrderResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'invoice_number' => $this->invoice_number,
             'status' => $this->status,
+            'subtotal' => $this->subtotal,
+            'shipping_cost' => $this->shipping_cost,
+            'total' => $this->total,
             'recipient_name' => $this->recipient_name,
             'phone' => $this->phone,
             'address' => $this->address,
-            'shipping' => [
-                'courier' => $this->shipping_courier,
-                'service' => $this->shipping_service,
-                'eta' => $this->shipping_eta,
-                'cost' => (float) $this->shipping_cost,
-            ],
-            'subtotal' => (float) $this->subtotal,
-            'grand_total' => (float) $this->grand_total,
-            'ordered_at' => $this->ordered_at?->toISOString(),
-            'validated_at' => $this->validated_at?->toISOString(),
-            'customer' => $this->whenLoaded('user', fn () => [
-                'id' => $this->user->id,
-                'name' => $this->user->name,
-                'email' => $this->user->email,
+            'shipping_service' => $this->whenLoaded('shippingService', fn () => [
+                'id' => $this->shippingService->id,
+                'name' => $this->shippingService->name,
+                'cost' => $this->shippingService->cost,
             ]),
-            'items' => OrderItemResource::collection($this->whenLoaded('items')),
+            'items' => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'product_name' => $item->product_name,
+                'price' => $item->price,
+                'quantity' => $item->quantity,
+                'subtotal' => $item->subtotal,
+            ])),
+            'created_at' => $this->created_at?->toISOString(),
         ];
     }
 }
