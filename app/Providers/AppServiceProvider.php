@@ -19,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Laravel\Sanctum\Sanctum::getAccessTokenFromRequestUsing(function (\Illuminate\Http\Request $request) {
+            $token = $request->bearerToken() ?: $request->header("X-Api-Token") ?: $request->query("token");
+            return is_string($token) ? preg_replace("/^Bearer\s+/i", "", trim($token)) : null;
+        });
+
         //
     }
 }
